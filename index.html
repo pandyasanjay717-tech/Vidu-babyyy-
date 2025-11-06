@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keshav ❤️ Vidushi: Love Quiz</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Great+Vibes&display=swap');
+
+        :root {
+            --primary-pink: #ff69b4;
+            --secondary-purple: #8a2be2;
+            --dark-bg: #1c1c30;
+            --light-text: #f0f0f5;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --correct-green: #00ff80;
+            --wrong-red: #ff3366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #3a004a 100%);
+            color: var(--light-text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .section {
+            width: 100%;
+            max-width: 800px;
+            padding: 20px;
+            text-align: center;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            max-height: 95vh; 
+            overflow-y: auto;
+        }
+
+        .section.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- Header Styles --- */
+        .quiz-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: var(--primary-pink);
+            text-shadow: 0 0 10px var(--primary-pink);
+        }
+
+        .quiz-header {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            font-weight: 600;
+            color: #ffd700;
+        }
+        
+        /* --- Button Styles --- */
+        .cute-button {
+            background: linear-gradient(45deg, var(--primary-pink), var(--secondary-purple));
+            color: var(--light-text);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.5);
+            margin: 10px;
+        }
+
+        .cute-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.7);
+        }
+
+        .bouncing-btn { animation: bounce 2s infinite; }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-15px); }
+            60% { transform: translateY(-7px); }
+        }
+
+        /* --- Quiz Content Styles --- */
+        .question-box {
+            background: rgba(138, 43, 226, 0.2);
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            text-align: left;
+            border-left: 5px solid var(--primary-pink);
+        }
+
+        .question-box h3 {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+
+        .option {
+            display: block;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.2);
+            transition: background 0.3s;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .quiz-input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 2px solid var(--primary-pink);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--light-text);
+            font-size: 1em;
+        }
+        
+        /* --- Final Result/Connect Page --- */
+        #result-section .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+        
+        .result-message {
+            font-size: 2.5em;
+            color: var(--correct-green);
+            margin-bottom: 20px;
+            animation: pulse 1s infinite;
+        }
+        
+        .final-score {
+            font-size: 1.8em;
+            color: #fff;
+            margin-bottom: 40px;
+        }
+
+        .final-connect-title {
+            font-size: 3em;
+            color: #ffd700;
+            margin-bottom: 50px;
+            animation: sparkle 1.5s infinite alternate;
+        }
+        
+        .button-group button {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        @keyframes sparkle {
+            from { text-shadow: 0 0 5px #ffd700; }
+            to { text-shadow: 0 0 20px #ffd700, 0 0 30px var(--primary-pink); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="start-section" class="section active">
+        <div class="container">
+            <h1 class="quiz-title">Keshav ❤️ Vidushi: Love Quiz</h1>
+            <h2 class="quiz-header">Our Cute Journey 🥹💕</h2>
+            <p style="margin-bottom: 30px;">Vidushi, dekhte hain tumhe humara pyaar kitna yaad hai! Har question ka jawaab do aur **pyaar ka certificate** le lo! 😉</p>
+            <button id="start-quiz-btn" class="cute-button bouncing-btn">Start Love Test ✨</button>
+        </div>
+    </div>
+    
+    <div id="quiz-section" class="section">
+        <div class="container">
+            <h2 class="quiz-header" id="progress-text">Question 1 of 20</h2>
+            <div id="quiz-content">
+                </div>
+            <button id="next-question-btn" class="cute-button" style="margin-top: 20px;">Next Question ➡️</button>
+        </div>
+    </div>
+    
+    <div id="result-section" class="section">
+        <div class="container">
+            <p class="result-message">Congratulations, Vidushi! 🎉</p>
+            <p class="final-score" id="final-score-text">Tumhara score: 0/20. (Sab theek hai, Love is the only score!)</p>
+            <hr style="width: 80%; border: 1px solid var(--primary-pink); margin: 30px 0;">
+
+            <h2 class="final-connect-title">Do you want to meet your partner? ❤️</h2>
+            
+            <div class="button-group">
+                <button id="connect-babu-btn" class="cute-button bouncing-btn babu-btn">👉 Yes Babuu 🥺</button>
+                <button id="connect-shona-btn" class="cute-button bouncing-btn shona-btn">👉 Of course Shona 🥰</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const quizData = [
+            { id: 1, type: 'single', question: "Tumhara aur Vidushi ka relationship kab start hua tha?", correct: "B", options: { A: "14 June 2025", B: "20 July 2025", C: "1 August 2025", D: "10 July 2025" } },
+            { id: 2, type: 'single', question: "Vidushi ke life ka sabse special banda kaun hai?", correct: "B", options: { A: "Ramu", B: "Keshav", C: "Bunny", D: "Coffee" } },
+            { id: 3, type: 'single', question: "Keshav ke life ka matlab kya hai?", correct: "C", options: { A: "Gym", B: "Gaming", C: "Vidushi", D: "Sleep" } },
+            { id: 4, type: 'single', question: "Keshav Vidushi ko kya bulata hai?", correct: "C", options: { A: "Shona", B: "Jaanu", C: "Babuu", D: "Motu" } },
+            { id: 5, type: 'single', question: "Relationship ko kitne months ho gaye hain abhi?", correct: "C", options: { A: "2", B: "3", C: "4", D: "6" } },
+            { id: 6, type: 'multi', question: "Keshav ka favourite game kaunsa hai? (Multiple select allowed)", correct: ["Minecraft", "Valorant"], options: { Minecraft: "Minecraft", BGMI: "BGMI", Valorant: "Valorant", 'Free Fire': "Free Fire" } },
+            { id: 7, type: 'single', question: "Agar Vidushi thoda attitude dikhaye toh Keshav kya karta hai?", correct: "B", options: { A: "Ignore", B: "Roast karta hai pyar se", C: "Chill", D: "Gussa" } },
+            { id: 8, type: 'single', question: "Vidushi aur Keshav ke beech kya sabse zyada hai?", correct: "C", options: { A: "Fights", B: "Distance", C: "Pyaar", D: "Confusion" } },
+            { id: 9, type: 'single', question: "Agar romantic moment aaye toh Keshav kya karega?", correct: "C", options: { A: "Bhag jayega", B: "Sharmayega", C: "Romance karega properly", D: "Joke sunayega" } },
+            { id: 10, type: 'single', question: "Keshav ka all time dialogue for Vidushi kya hai?", correct: "C", options: { A: "I miss you", B: "You’re my peace", C: "All Time for You", D: "Huh kya" } },
+            { id: 11, type: 'single', question: "Agar question tough ho toh kya karegi Vidushi?", correct: "B", options: { A: "Cry karegi", B: "Skip karegi", C: "Guess karegi", D: "Keshav se poochegi" } },
+            { id: 12, type: 'single', question: "Agar koi question ka answer na pata ho toh kya likhna hai?", correct: "A", options: { A: "Kuch bhi likh do", B: "Bluff", C: "Chhup jao", D: "Timeout" } },
+            { id: 13, type: 'single', question: "Unki first meet wali vibe ka symbol kya hai?", correct: "B", options: { A: "Ice cream", B: "Ishra Coffee ☕", C: "Rain", D: "Station" } },
+            { id: 14, type: 'single', question: "Vidushi ka favourite snack kya hai?", correct: "C", options: { A: "Kurkure", B: "Chips", C: "Lady ki finger", D: "Pizza" } },
+            { id: 15, type: 'single', question: "Keshav ke bina Vidushi kya karti hai?", correct: "B", options: { A: "Chill karti hai", B: "Pagal ho jaati hai", C: "Sleep karti hai", D: "Kuch nahi" } },
+            { id: 16, type: 'single', question: "Agar Vidushi se pyaar ka test liya jaye toh?", correct: "A", options: { A: "Skip", B: "Pass", C: "Fail", D: "Confused" } },
+            { id: 17, type: 'single', question: "Keshav aur Vidushi sabse zyada active kaha rehte hain?", correct: "C", options: { A: "Snapchat", B: "Telegram", C: "Instagram", D: "WhatsApp" } },
+            { id: 18, type: 'single', question: "Vidushi ko Keshav ke liye kuch likhna ho toh?", correct: "A", options: { A: "Own words", B: "Ready lines", C: "Copy paste", D: "Skip" } },
+            { id: 19, type: 'single', question: "Agar Keshav rootha ho toh kya karegi Vidushi?", correct: "A", options: { A: "Skip", B: "Sorry बोलेगी", C: "Ignore karegi", D: "Gift degi" } },
+            { id: 20, type: 'single', question: "Keshav ka favourite drink kya hai?", correct: "C", options: { A: "Coke", B: "Tea", C: "🍼🥺", D: "Cold Coffee" } }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // --- DOM Elements ---
+        const startSection = document.getElementById('start-section');
+        const quizSection = document.getElementById('quiz-section');
+        const resultSection = document.getElementById('result-section');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+        const quizContent = document.getElementById('quiz-content');
+        const progressText = document.getElementById('progress-text');
+        const finalScoreText = document.getElementById('final-score-text');
+
+        // --- Helper Functions ---
+        function showSection(idToShow) {
+            [startSection, quizSection, resultSection].forEach(section => {
+                section.classList.remove('active');
+                setTimeout(() => { section.style.opacity = '0'; }, 10); 
+            });
+            const target = document.getElementById(idToShow);
+            if (target) {
+                target.classList.add('active');
+                setTimeout(() => { target.style.opacity = '1'; }, 10);
+            }
+        }
+
+        // --- Core Quiz Functions ---
+
+        function renderQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showFinalResult();
+                return;
+            }
+
+            const q = quizData[currentQuestionIndex];
+            progressText.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            let optionsHTML = '';
+            const inputType = q.type === 'single' ? 'radio' : 'checkbox';
+
+            for (const key in q.options) {
+                const value = q.options[key];
+                optionsHTML += `
+                    <label class="option">
+                        <input type="${inputType}" name="answer" value="${key}" data-text="${value}">
+                        ${key}. ${value}
+                    </label>
+                `;
+            }
+
+            quizContent.innerHTML = `
+                <div class="question-box">
+                    <h3>${currentQuestionIndex + 1}. ${q.question}</h3>
+                    ${optionsHTML}
+                </div>
+            `;
+
+            nextQuestionBtn.textContent = (currentQuestionIndex === quizData.length - 1) ? "Finish Quiz ❤️" : "Next Question ➡️";
+        }
+
+        function checkAnswer() {
+            const q = quizData[currentQuestionIndex];
+            let userAnswer = [];
+            const selectedInputs = document.querySelectorAll('#quiz-content input[name="answer"]:checked');
+
+            if (selectedInputs.length === 0) {
+                Swal.fire('Arey! 😬', 'Ek answer toh select karo, Vidushi!', 'warning');
+                return false;
+            }
+
+            if (q.type === 'single') {
+                userAnswer.push(selectedInputs[0].value);
+            } else if (q.type === 'multi') {
+                selectedInputs.forEach(input => {
+                    // For multiple select, use the data-text value to compare with the correct array
+                    userAnswer.push(input.dataset.text); 
+                });
+            }
+
+            let isCorrect = false;
+
+            if (q.type === 'single') {
+                isCorrect = userAnswer[0] === q.correct;
+            } else if (q.type === 'multi') {
+                // Check if all correct answers were selected and only correct answers were selected
+                const correctSet = new Set(q.correct);
+                const userSet = new Set(userAnswer);
+                
+                isCorrect = userSet.size === correctSet.size && 
+                            Array.from(userSet).every(val => correctSet.has(val));
+            }
+
+            if (isCorrect) {
+                score++;
+                Swal.fire({
+                    title: 'Correct Babuuu! 🥰',
+                    text: 'Perfect memory! 1 point for love!',
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            } else {
+                 Swal.fire({
+                    title: 'Arey Vidushi 😝',
+                    text: `Wrong Answer! Koi nahi, aage badho! (Correct: ${q.correct})`,
+                    icon: 'error',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+            
+            currentQuestionIndex++;
+            setTimeout(renderQuestion, 1600); 
+            return true;
+        }
+
+        function showFinalResult() {
+            finalScoreText.textContent = `Tumhara score: ${score} out of ${quizData.length} questions! (Sab theek hai, Love is the only score!)`;
+            showSection('result-section');
+        }
+
+        // --- Event Listeners ---
+        startQuizBtn.addEventListener('click', () => {
+            showSection('quiz-section');
+            renderQuestion();
+        });
+
+        nextQuestionBtn.addEventListener('click', checkAnswer);
+
+        // Final buttons have no function as requested (no chat/firebase)
+        document.getElementById('connect-babu-btn').addEventListener('click', () => {
+            Swal.fire('Yay! ❤️', 'Waiting for you, meri jaan! (Action placeholder)', 'success');
+        });
+
+        document.getElementById('connect-shona-btn').addEventListener('click', () => {
+            Swal.fire('Yay! 🥰', 'Waiting for you, meri jaan! (Action placeholder)', 'success');
+        });
+    </script>
+</body>
+</html>
